@@ -41,7 +41,7 @@ public class EmployeeService {
         employee.setPhoneNumber(dto.phoneNumber());
         employee.setGender(dto.gender());
         employee.setDateOfBirth(dto.dateOfBirth());
-        
+
         Employee saved = employeeRepository.save(employee);
         return mapToDto(saved);
     }
@@ -69,15 +69,15 @@ public class EmployeeService {
         if (detail == null) {
             detail = new EmploymentDetail();
         }
-        
+
         detail.setJobTitle(detailDto.jobTitle());
         detail.setDepartment(detailDto.department());
         detail.setHireDate(detailDto.hireDate());
         detail.setEmploymentType(detailDto.employmentType());
         detail.setSalary(detailDto.salary());
-        
+
         employee.setEmploymentDetail(detail);
-        
+
         return mapToDto(employeeRepository.save(employee));
     }
 
@@ -85,15 +85,15 @@ public class EmployeeService {
     public EmployeeDto addDocument(Long employeeId, DocumentDto docDto) {
         Employee employee = employeeRepository.findById(employeeId)
                 .orElseThrow(() -> new RuntimeException("Employee not found"));
-                
+
         Document document = new Document();
         document.setDocumentType(docDto.documentType());
         document.setDocumentName(docDto.documentName());
         document.setDocumentUrl(docDto.documentUrl());
-        
+
         employee.addDocument(document);
         employeeRepository.save(employee);
-        
+
         return mapToDto(employee);
     }
 
@@ -101,16 +101,38 @@ public class EmployeeService {
     public EmployeeDto addSkill(Long employeeId, SkillDto skillDto) {
         Employee employee = employeeRepository.findById(employeeId)
                 .orElseThrow(() -> new RuntimeException("Employee not found"));
-                
+
         Skill skill = new Skill();
         skill.setName(skillDto.name());
         skill.setLevel(skillDto.level());
         skill.setCertificationName(skillDto.certificationName());
         skill.setIssueDate(skillDto.issueDate());
-        
+
         employee.addSkill(skill);
         employeeRepository.save(employee);
-        
+
+        return mapToDto(employee);
+    }
+
+
+    @Transactional
+    public EmployeeDto updateSkill(Long employeeId, Long skillId, SkillDto skillDto) {
+
+        Employee employee = employeeRepository.findById(employeeId)
+                .orElseThrow(() -> new RuntimeException("Employee not found"));
+
+        Skill skill = employee.getSkills().stream()
+                .filter(s -> s.getId().equals(skillId))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Skill not found with id: " + skillId));
+
+        skill.setName(skillDto.name());
+        skill.setLevel(skillDto.level());
+        skill.setCertificationName(skillDto.certificationName());
+        skill.setIssueDate(skillDto.issueDate());
+
+        employeeRepository.save(employee);
+
         return mapToDto(employee);
     }
 
@@ -135,4 +157,5 @@ public class EmployeeService {
                 detailDto, docDtos, skillDtos
         );
     }
+
 }

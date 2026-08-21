@@ -20,12 +20,12 @@ public class EmployeeController {
 
     private final EmployeeService employeeService;
 
-    @PostMapping
+    @PostMapping("/create")
     public ResponseEntity<EmployeeDto> createEmployee(@Valid @RequestBody EmployeeDto employeeDto) {
         return new ResponseEntity<>(employeeService.createEmployee(employeeDto), HttpStatus.CREATED);
     }
 
-    @GetMapping
+    @GetMapping("/getAll")
     public ResponseEntity<List<EmployeeDto>> getAllEmployees() {
         return ResponseEntity.ok(employeeService.getAllEmployees());
     }
@@ -54,5 +54,14 @@ public class EmployeeController {
             @PathVariable Long id,
             @Valid @RequestBody SkillDto skillDto) {
         return ResponseEntity.ok(employeeService.addSkill(id, skillDto));
+    }
+
+    @PutMapping("/{id}/skills/{skillId}")
+    public ResponseEntity<EmployeeDto> updateSkill(
+            @PathVariable Long id,
+            @PathVariable Long skillId,
+            @Valid @RequestBody SkillDto skillDto) {
+
+        return ResponseEntity.ok(employeeService.updateSkill(id, skillId, skillDto));
     }
 }
